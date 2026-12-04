@@ -1,0 +1,1 @@
+- **Cursor Skills 位置**：`.cursor/skills/`（總控 `dev-workflow`、驗收 `wf-verify`、最佳化 `wf-optimize` 與 Matt Pocock 工程技能）。
