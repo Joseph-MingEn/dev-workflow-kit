@@ -2,6 +2,8 @@
 
 單一來源（Single Source of Truth）的 **9 階段開發工作流＋程式最佳化專線**套件，深度整合 **[mattpocock/skills](https://github.com/mattpocock/skills)**（20 個精選工程與生產力 skills）並加上工作流治理疊加層與四平台適配，支援 **Claude Code、Codex、Antigravity、Cursor**，同時適用個人與團隊開發。
 
+> 📘 **完整工作流與用法說明書**：請見 [docs/USER-GUIDE.md](./docs/USER-GUIDE.md)（含流程圖、S/M/L 分級情境、9 階段細節、`wf-optimize` 雙軌實戰、四平台 Prompt 範本庫、23 個 Skills 速查表與 FAQ）。
+
 ## 流程與技能對應
 
 ### 標準 9 階段工作流
@@ -25,6 +27,8 @@
 
 ```text
 .
+├── docs/
+│   └── USER-GUIDE.md                    # 完整工作流與用法說明書（流程圖、Prompt 範本、23 Skills 速查、FAQ）
 ├── core/
 │   ├── sop.md                           # 權威共用 SOP
 │   ├── entry-rule.md                    # 入口規則範本
