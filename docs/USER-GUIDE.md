@@ -117,6 +117,25 @@ flowchart LR
 | **人工審查** | 預設由獨立 AI 審查；高風險或 One-way Door 改動請你確認 | 獨立 AI 審查後，重要變更（架構、API、資安、DB schema、核心邏輯）在 PR 標記需指定人工 reviewer |
 | **文件與 Tracker** | 過程檔放 `.workflow/`，摘要寫進 PR body | 優先遵守專案既有的 Issue Tracker、PR template、RFC/ADR 慣例 |
 
+### 執行模式：Interactive（預設） vs. One-shot
+
+在提示詞裡**明確寫出「one-shot」**才會啟用，AI 不會自己切換：
+
+```text
+用 dev-workflow one-shot 實作：匯出報表支援 CSV 下載
+```
+
+| 項目 | Interactive | One-shot |
+|---|---|---|
+| **需求釐清** | 逐輪問你、等你確認 | AI 查程式碼自答，寫進 `.workflow/<slug>/assumptions.md`（Small 寫在 PR body） |
+| **設計取捨** | 停下確認 | 優先選可逆方案並記成 `significant` 假設 |
+| **One-way Door / 合併 PR** | 須你確認 | **一樣須你確認，不放寬** |
+| **3 輪上限 / reviewer 分歧** | 停下裁決 | 暫停交接：commit 進度＋Draft PR（頂部 `⏸ Paused` 寫卡點與選項） |
+| **Large 任務** | 逐步確認 | 跑完 Stage 1–3 後固定暫停一次讓你看計畫，再跑完 4–9 |
+| **PR 狀態** | 依 Review / Verify | 另外：有未確認的 `significant` 假設 → 強制 Draft |
+
+暫停後回覆 `continue` 或你的裁決，AI 會讀 `state.md` 從斷點續跑。`wf-optimize` 目前只支援 Interactive。完整規則見 SOP 第 4 節 Gate Policy。
+
 ---
 
 ## 4. 九階段詳細運作方式與關卡
@@ -272,11 +291,11 @@ flowchart LR
 | `wf-verify` | Stage 6 Final Verify | Review 後對照 Spec / `optimize.md` 逐項驗收並留證據 |
 | `wf-optimize` | 程式最佳化專線 | 架構深化（Track A）或效能/資源優化（Track B） |
 
-### 整合的 Matt Pocock Skills（20 個，已套用 13 份治理 Overlays）
+### 整合的 Matt Pocock Skills（20 個，已套用 14 份治理 Overlays）
 
 | 分類 | Skill | 用途 | 是否有治理 Overlay |
 |---|---|---|---|
-| **需求釐清** | `grilling` | 設計樹多輪拷問引擎 | — |
+| **需求釐清** | `grilling` | 設計樹多輪拷問引擎 | 有（One-shot 改為自答＋假設紀錄） |
 | | `grill-me` | 啟動 `grilling`（非程式/一般設計） | — |
 | | `grill-with-docs` | `grilling` + `domain-modeling`（程式專案首選） | — |
 | | `domain-modeling` | 同步維護 `GLOSSARY.md` 與 `docs/adr/` | 有（Small 不新建檔案） |

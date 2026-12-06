@@ -828,3 +828,61 @@ test('gitignore root coverage follows the last matching rule', () => {
     fs.rmSync(uncoveredDir, { recursive: true, force: true });
   }
 });
+
+test('one-shot mode is centralized in the Gate Policy and keeps hard stops', () => {
+  const read = (rel) => fs.readFileSync(path.join(KIT_ROOT, rel), 'utf8');
+
+  const sop = read('core/sop.md');
+  assert.match(sop, /## 4\. 人工確認點（Gate Policy）/);
+  assert.match(sop, /AI 不得自行推斷啟用/);
+  const gateRow = (id) => {
+    const line = sop.split('\n').find((l) => l.startsWith(`| **${id} `));
+    assert.ok(line, `missing gate row ${id}`);
+    return line;
+  };
+  assert.match(gateRow('G3'), /暫停交接（不放寬）/);
+  assert.match(gateRow('G5'), /須另外授權（不放寬）/);
+  assert.match(gateRow('G4'), /暫停交接/);
+  assert.match(gateRow('G-L'), /固定暫停一次/);
+  assert.match(sop, /### 暫停交接（Pause & Handoff，One-shot 專用）/);
+
+  const grilling = read('overlays/grilling.md');
+  assert.match(grilling, /Interactive/);
+  assert.match(grilling, /取代\*\*正文「wait for the user's answers」/);
+  assert.match(grilling, /\.workflow\/<task-slug>\/assumptions\.md/);
+  assert.match(grilling, /One-way Door → 依 Gate Policy \*\*暫停交接\*\*/);
+
+  for (const overlay of ['grilling', 'to-spec', 'to-tickets', 'tdd', 'code-review']) {
+    const text = read(`overlays/${overlay}.md`);
+    assert.match(text, /Gate Policy/, overlay);
+  }
+  for (const rel of fs.readdirSync(path.join(KIT_ROOT, 'overlays'))) {
+    const text = read(`overlays/${rel}`);
+    assert.doesNotMatch(text, /One-shot[^\n]*(自主合併|可合併|跳過 One-way)/, rel);
+  }
+
+  const pr = read('overlays/pr.md');
+  assert.match(pr, /One-shot 仍有未確認（`open`）的 `significant` 假設/);
+  assert.match(pr, /## ⏸ Paused/);
+
+  const devWorkflow = read('core/skills/dev-workflow/SKILL.md');
+  assert.match(devWorkflow, /\(\.\/references\/assumptions-template\.md\)/);
+  assert.match(devWorkflow, /不得自行推斷/);
+  assert.match(read('core/skills/dev-workflow/references/state-template.md'), /\*\*Run Mode\*\*: Interactive \| One-shot/);
+  assert.match(read('core/entry-rule.md'), /one-shot/);
+
+  const targetDir = makeTempDir();
+  try {
+    syncWorkflowKit({ targetDir, platforms: ['claude-code'], updateGitignore: false });
+    const skillsDir = path.join(targetDir, '.claude/skills');
+    const synced = fs.readFileSync(path.join(skillsDir, 'grilling/SKILL.md'), 'utf8');
+    assert.match(synced, /^---\n/);
+    const governanceAt = synced.indexOf('One-shot');
+    const upstreamAt = synced.indexOf('Interview the user relentlessly');
+    assert.ok(governanceAt > 0 && upstreamAt > governanceAt, 'one-shot governance must precede upstream body');
+    assert.ok(fs.existsSync(path.join(skillsDir, 'dev-workflow/references/assumptions-template.md')));
+    assert.match(fs.readFileSync(path.join(skillsDir, 'dev-workflow/references/sop.md'), 'utf8'), /Gate Policy/);
+  } finally {
+    fs.rmSync(targetDir, { recursive: true, force: true });
+  }
+});
