@@ -4,7 +4,7 @@
 
 ### 1. 開立 PR 前檢查
 - 確認不在 `main` / `master` 等主分支，且 `.workflow/` 等本地過程檔**未被意外 staged 或 commit**。
-- 在下方 PR 範本（`Summary`、`Evidence`、`Merge Danger`）之外，簡短補充以下三個狀態欄位（若專案自有 PR template 則優先相容專案模板）：
+- 在下方 PR 範本（`Summary`、`Evidence`、`Merge Danger`）之外，簡短補充以下狀態欄位（若專案自有 PR template 則優先相容專案模板）：
   - **Code Review Status**：獨立 AI 雙軸審查已完成或已降級（註明原因）、已解 Blocker 數、保留之 Non-blocking 筆記。
   - **Documentation**：本次更新的文件清單，或一句話說明為何無需更新。
   - **Open Gaps**：若為 Draft PR，於頂部或此區塊清楚條列未完成的 Review / Verify 項目與原因。
@@ -20,4 +20,4 @@
 ### 3. 授權邊界
 - **建立 PR**：流程啟動後 AI 可自主推送分支並建立 PR。
 - **合併 PR**：**禁止自主合併**，必須另行取得使用者明確授權並遵守專案審查/CI 規則。
-- 建立完成後，回報 PR 連結與狀態（Draft / Ready），並進入 Stage 9（`retro`）執行第一段簡短回顧。
+- 建立完成後，回報 PR 連結與狀態（Draft / Ready），並進入 Stage 9（`retro`）執行第一段簡短回顧；**但若為 One-shot 因 Gate 觸發『暫停交接（`## ⏸ Paused`）』而建立/更新的 Draft PR，則不進 Stage 9，直接結束本輪等待使用者回覆續跑**。

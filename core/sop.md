@@ -62,6 +62,7 @@ AI 啟動流程時必須依**變更範圍、風險程度、需求明確度**主�
 - **適用範圍**：
   - **Small / Medium**：一次跑完 Stage 1–9。
   - **Large**：自動跑完 Stage 1–3 後**固定暫停一次**（`G-L` checkpoint）讓使用者確認 spec 與 tickets，回覆後再自動跑完 Stage 4–9。
+  - **`wayfinder`**：屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**；若 Large 任務需先用 `wayfinder` 繪製地圖，先以 Interactive 完成決策地圖，再對具體定案的 spec 使用 One-shot。
   - **`wf-optimize`**：目前以 Interactive 執行（One-shot 支援待後續版本）。
 - **假設紀錄（Assumptions Ledger）**：One-shot 中所有代替使用者做的決策都要記錄，每筆附程式碼證據並分級：
   - `significant`：原本在 Interactive 會停下確認的決策（核心行為解讀、公開介面、資料模型、模組 Seam、外部依賴、使用者可見行為的取捨）。

@@ -22,7 +22,7 @@ description: >-
    - **Medium / Large**：完整走 1–9；優先沿用專案既有規格目錄或 tracker，無慣例時在 `.workflow/<task-slug>/` 建立 [state-template.md](./references/state-template.md) 追蹤進度、缺項與回退次數。
 4. **執行模式（Run Mode）**：預設 **Interactive**。只有使用者明確寫出「one-shot」（或 `state.md` 已記錄 `Run Mode: One-shot`）才切換 **One-shot**，不得自行推斷。One-shot 時：
    - 依 SOP 第 4 節 **Gate Policy** 的 One-shot 欄處理每個確認點：可自答的決策寫入假設紀錄（範本 [assumptions-template.md](./references/assumptions-template.md)），需暫停的 Gate 走「暫停交接」，不在中途發問等待。
-   - Large 在 Stage 3 完成後固定暫停一次（`G-L`）；`wf-optimize` 目前以 Interactive 執行。
+   - Large 在 Stage 3 完成後固定暫停一次（`G-L`）；`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**（若 Large 任務需先用 `wayfinder` 繪製地圖，先以 Interactive 完成決策地圖，再對具體定案的 spec 使用 One-shot）；`wf-optimize` 目前以 Interactive 執行。
    - One-way Door（G3）與合併 PR（G5）**不放寬**。
 
 ## 九階段技能調度與交接

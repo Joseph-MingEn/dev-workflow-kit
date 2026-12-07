@@ -23,6 +23,10 @@
 - **Track A：架構與結構最佳化**：串接 `improve-codebase-architecture`（熱點掃描與互動 HTML 視覺報告）＋ `codebase-design`（Deep Modules、Seam、Deletion Test）＋ `to-tickets`（寬重構採 Expand–Contract）。
 - **Track B：效能與資源最佳化**：先補齊測試保護網 → 建立可重現 Baseline Benchmark → 用 `diagnosing-bugs` / Profiling 找真實瓶頸（禁止猜測性優化）→ 小步最佳化 → Before/After 數據對比，最後接回 Stage 5–9。
 
+### 執行模式（`Interactive` / `One-shot`）與 Gate Policy
+- 預設為 **Interactive**；僅在使用者於提示詞中明確寫出「one-shot」時啟用 **One-shot**（AI 不得自行推斷）。
+- 所有確認點集中由 [`core/sop.md`](./core/sop.md) 第 4 節 **Gate Policy** 管理：One-shot 下可逆決策改為查證自答並寫入假設紀錄（存在未確認 `significant` 假設時強制 Draft PR），遇到 One-way Door（`G3`）、3 輪上限／分歧（`G4`）或 Large Stage 3（`G-L`）則暫停交接；**One-way Door 與合併 PR（`G5`）在兩種模式下皆不放寬**。`wayfinder` 與 `wf-optimize` 以 Interactive 執行。
+
 ## 目錄結構（零重複、易升級）
 
 ```text
@@ -33,12 +37,13 @@
 │   ├── sop.md                           # 權威共用 SOP
 │   ├── entry-rule.md                    # 入口規則範本
 │   └── skills/
-│       ├── dev-workflow/                # 總控 orchestrator（分級、狀態機、Git pre-flight、文件盤點）
+│       ├── dev-workflow/                # 總控 orchestrator（分級、狀態機、Git pre-flight、文件盤點；含 references/assumptions-template.md）
 │       ├── wf-verify/                   # Stage 6 Final Verify（補齊上游缺口）
 │       └── wf-optimize/                 # 程式最佳化專線（Track A 架構深化 / Track B 效能基準）
 ├── upstream/
 │   └── mattpocock/                      # 20 個精選 mattpocock/skills 原檔（含 LICENSE，不直接修改）
-├── overlays/                            # 建置時插在 frontmatter 之後、覆蓋衝突的上游正文
+├── overlays/                            # 14 份治理疊加層：建置時插在 frontmatter 之後、覆蓋衝突的上游正文
+│   ├── grilling.md
 │   ├── to-spec.md
 │   ├── to-tickets.md
 │   ├── code-review.md                   # 內含 <!-- ADAPTER:independent-review -->

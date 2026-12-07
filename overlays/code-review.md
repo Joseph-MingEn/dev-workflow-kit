@@ -6,7 +6,7 @@
 - 在啟動雙軸審查前，Stage 4 的開發期基礎檢查（build / lint / tests）必須已執行並通過；請一併把**自檢結果摘要**提供給審查 subagent，避免浪費獨立審查輪次。
 - 若使用者未指定 fixed point，**預設**使用預設主分支（`main` / `master` / 目前追蹤的 upstream）的 merge-base，不要停下詢問。空 diff 或無效 ref 仍應中止。
 - Spec 來源優先：`.workflow/<task-slug>/spec.md`、`.workflow/<task-slug>/optimize.md`（`wf-optimize` 沒有獨立 spec 時）、專案 `docs/specs/`、對話摘要。**忽略**正文中的 `.scratch/` 與「tell the user to run `/setup-matt-pocock-skills`」；無 tracker 時不得中斷。
-- **One-shot 假設審查**：若存在假設紀錄（`.workflow/<task-slug>/assumptions.md` 或對話／PR body 中的假設表），一併交給 **Spec** 軸 subagent，逐筆判斷「站得住 / 證據不足 / 與程式碼矛盾」；與程式碼矛盾者列為 Blocker。
+- **One-shot 假設審查**：若存在假設紀錄（`.workflow/<task-slug>/assumptions.md` 或對話／PR body 中的假設表），一併交給 **Spec** 軸 subagent，逐筆判斷「站得住 / 證據不足 / 與程式碼矛盾」；與程式碼矛盾者列為 Blocker。實作者修復此類 Blocker 後，必須同步把該筆假設改標為 `overturned`（並補記修正後的決策與依據），避免 PR 頂部殘留過時假設。
 - **最佳化與效能輕量檢查**：在 Standards 軸中，若發現明顯效能風險（如 N+1 查詢、無界記憶體配置、重複昂貴計算）或嚴重結構冗餘，一併標註；局部低風險問題直接處理，跨模組重構或深度調校則列為 Non-blocking，建議拆出後續 `wf-optimize` 任務，避免膨脹目前功能 PR。
 
 ### 2. 獨立 Reviewer 派發方式（平台適配）

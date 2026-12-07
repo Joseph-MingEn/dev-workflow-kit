@@ -845,6 +845,7 @@ test('one-shot mode is centralized in the Gate Policy and keeps hard stops', () 
   assert.match(gateRow('G4'), /暫停交接/);
   assert.match(gateRow('G-L'), /固定暫停一次/);
   assert.match(sop, /### 暫停交接（Pause & Handoff，One-shot 專用）/);
+  assert.match(sop, /`wayfinder`[^\n]*不適用 One-shot/);
 
   const grilling = read('overlays/grilling.md');
   assert.match(grilling, /Interactive/);
@@ -852,7 +853,7 @@ test('one-shot mode is centralized in the Gate Policy and keeps hard stops', () 
   assert.match(grilling, /\.workflow\/<task-slug>\/assumptions\.md/);
   assert.match(grilling, /One-way Door → 依 Gate Policy \*\*暫停交接\*\*/);
 
-  for (const overlay of ['grilling', 'to-spec', 'to-tickets', 'tdd', 'code-review']) {
+  for (const overlay of ['grilling', 'domain-modeling', 'to-spec', 'to-tickets', 'wayfinder', 'tdd', 'code-review']) {
     const text = read(`overlays/${overlay}.md`);
     assert.match(text, /Gate Policy/, overlay);
   }
@@ -861,15 +862,63 @@ test('one-shot mode is centralized in the Gate Policy and keeps hard stops', () 
     assert.doesNotMatch(text, /One-shot[^\n]*(自主合併|可合併|跳過 One-way)/, rel);
   }
 
+  const domainModeling = read('overlays/domain-modeling.md');
+  assert.match(domainModeling, /One-shot/);
+  assert.match(domainModeling, /\.workflow\/<task-slug>\/assumptions\.md/);
+  assert.match(domainModeling, /`significant`/);
+  assert.match(domainModeling, /One-way Door[^\n]*`G3`/);
+
+  const wayfinder = read('overlays/wayfinder.md');
+  assert.match(wayfinder, /不適用 One-shot/);
+  assert.match(wayfinder, /Interactive/);
+
+  const codeReview = read('overlays/code-review.md');
+  assert.match(codeReview, /與程式碼矛盾者列為 Blocker/);
+  assert.match(codeReview, /改標為 `overturned`/);
+
+  const assumptionsTemplate = read('core/skills/dev-workflow/references/assumptions-template.md');
+  assert.match(assumptionsTemplate, /改標為 `overturned`/);
+
   const pr = read('overlays/pr.md');
+  assert.doesNotMatch(pr, /三個狀態欄位/);
   assert.match(pr, /One-shot 仍有未確認（`open`）的 `significant` 假設/);
   assert.match(pr, /## ⏸ Paused/);
+  assert.match(pr, /## ⏸ Paused[^\n]*Draft PR，則不進 Stage 9/);
 
   const devWorkflow = read('core/skills/dev-workflow/SKILL.md');
   assert.match(devWorkflow, /\(\.\/references\/assumptions-template\.md\)/);
   assert.match(devWorkflow, /不得自行推斷/);
+  assert.match(devWorkflow, /`wayfinder`[^\n]*不適用 One-shot/);
   assert.match(read('core/skills/dev-workflow/references/state-template.md'), /\*\*Run Mode\*\*: Interactive \| One-shot/);
   assert.match(read('core/entry-rule.md'), /one-shot/);
+
+  const platformMeta = [
+    ['claude-code', '.claude/skills', /Claude Code 派發方式/],
+    ['codex', '.agents/skills', /Codex 派發方式/],
+    ['antigravity', '.agents/skills', /Antigravity 派發方式/],
+    ['cursor', '.cursor/skills', /Cursor 派發方式/],
+  ];
+  for (const [platform, skillsRelDir, headerRe] of platformMeta) {
+    const adapter = read(`adapters/${platform}/independent-review.md`);
+    assert.match(adapter, /\.workflow\/<task-slug>\/assumptions\.md/, platform);
+    assert.match(adapter, /Spec 軸 subagent 必須一併拿到假設紀錄/, platform);
+
+    const platformTarget = makeTempDir();
+    try {
+      syncWorkflowKit({ targetDir: platformTarget, platforms: [platform], updateGitignore: false });
+      const reviewSkill = fs.readFileSync(
+        path.join(platformTarget, skillsRelDir, 'code-review/SKILL.md'),
+        'utf8',
+      );
+      assert.match(reviewSkill, headerRe, platform);
+      const adapterSection = reviewSkill.slice(reviewSkill.search(headerRe));
+      assert.match(adapterSection, /\.workflow\/<task-slug>\/assumptions\.md/, `${platform} synced adapter`);
+      assert.match(adapterSection, /Spec 軸 subagent 必須一併拿到假設紀錄/, `${platform} synced adapter`);
+      assert.match(reviewSkill, /改標為 `overturned`/, `${platform} synced overlay`);
+    } finally {
+      fs.rmSync(platformTarget, { recursive: true, force: true });
+    }
+  }
 
   const targetDir = makeTempDir();
   try {
@@ -880,6 +929,19 @@ test('one-shot mode is centralized in the Gate Policy and keeps hard stops', () 
     const governanceAt = synced.indexOf('One-shot');
     const upstreamAt = synced.indexOf('Interview the user relentlessly');
     assert.ok(governanceAt > 0 && upstreamAt > governanceAt, 'one-shot governance must precede upstream body');
+
+    const syncedDomain = fs.readFileSync(path.join(skillsDir, 'domain-modeling/SKILL.md'), 'utf8');
+    assert.ok(
+      syncedDomain.indexOf('Gate Policy') > 0 &&
+        syncedDomain.indexOf('Gate Policy') < syncedDomain.indexOf('Challenge against the glossary'),
+      'domain-modeling Gate Policy must precede upstream body',
+    );
+    const syncedWayfinder = fs.readFileSync(path.join(skillsDir, 'wayfinder/SKILL.md'), 'utf8');
+    assert.match(syncedWayfinder, /不適用 One-shot/);
+    const syncedPr = fs.readFileSync(path.join(skillsDir, 'pr/SKILL.md'), 'utf8');
+    assert.doesNotMatch(syncedPr, /三個狀態欄位/);
+    assert.match(syncedPr, /不進 Stage 9/);
+
     assert.ok(fs.existsSync(path.join(skillsDir, 'dev-workflow/references/assumptions-template.md')));
     assert.match(fs.readFileSync(path.join(skillsDir, 'dev-workflow/references/sop.md'), 'utf8'), /Gate Policy/);
   } finally {
