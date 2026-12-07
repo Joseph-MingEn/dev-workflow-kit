@@ -50,6 +50,26 @@ AI 啟動流程時必須依**變更範圍、風險程度、需求明確度**主�
 >
 > **可選技能**：`research` / `prototype` 由 `wayfinder` 或使用者單獨呼叫，不插入 1–9 主鏈。`wf-optimize` 可跳過 1–3；無獨立 Spec 時 Stage 6 以 `.workflow/<slug>/optimize.md` 為驗收來源。
 
+### 執行模式（Run Mode：Interactive / One-shot）
+
+執行模式與任務規模是**兩個獨立維度**：規模決定產出哪些過程檔，模式只決定「遇到確認點時停不停」（見第 4 節 Gate Policy）。
+
+| 模式 | 啟用方式 | 行為 |
+|---|---|---|
+| **Interactive**（預設） | 未明示時一律採用 | 依 Gate Policy 在確認點停下詢問使用者 |
+| **One-shot** | 使用者在提示詞中**明確**寫出「one-shot」，或 `state.md` 已記錄 `Run Mode: One-shot`；**AI 不得自行推斷啟用** | 確認點改為「自答＋寫入假設紀錄」或「暫停交接」，一次跑到開 PR |
+
+- **適用範圍**：
+  - **Small / Medium**：一次跑完 Stage 1–9。
+  - **Large**：自動跑完 Stage 1–3 後**固定暫停一次**（`G-L` checkpoint）讓使用者確認 spec 與 tickets，回覆後再自動跑完 Stage 4–9。
+  - **`wayfinder`**：屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**；若 Large 任務需先用 `wayfinder` 繪製地圖，先以 Interactive 完成決策地圖，再對具體定案的 spec 使用 One-shot。
+  - **`wf-optimize`**：目前以 Interactive 執行（One-shot 支援待後續版本）。
+- **假設紀錄（Assumptions Ledger）**：One-shot 中所有代替使用者做的決策都要記錄，每筆附程式碼證據並分級：
+  - `significant`：原本在 Interactive 會停下確認的決策（核心行為解讀、公開介面、資料模型、模組 Seam、外部依賴、使用者可見行為的取捨）。
+  - `trivial`：命名、內部實作細節等可隨時改的決策。
+  - Medium / Large 寫入 `.workflow/<task-slug>/assumptions.md`（範本見 `dev-workflow/references/assumptions-template.md`）；Small 直接列在 PR body。
+- **恢復執行**：暫停後使用者回覆（例如 `continue` 或對卡點的裁決），AI 讀 `state.md` 與假設紀錄，從暫停處續跑；使用者裁決過的假設改標為 `confirmed`。
+
 ---
 
 ## 3. 個人模式 vs. 團隊模式
@@ -63,14 +83,25 @@ AI 啟動流程時必須依**變更範圍、風險程度、需求明確度**主�
 
 ---
 
-## 4. 人工確認點（Risk-based Gates）
+## 4. 人工確認點（Gate Policy）
 
-一般可逆工作自主推進，僅在以下情況停下確認：
-1. **重大需求歧義**（不同解讀會改變核心行為）
-2. **重大設計取捨**（架構方向、模組 Seam、資料模型、公開介面、外部依賴）
-3. **不可逆或高風險操作**（One-way Door：資料庫破壞性遷移、刪除資源、安全/權限、發布、合併 PR）
-4. **回退達 3 輪上限**（Review / Verify 連續 3 輪未通過，或與 reviewer 有設計分歧）
-5. **修改共用流程或 Skills**（Retro 建議修改共用 SOP、入口規則或 skills 前須先提案確認）
+**本表是「何時停下」的唯一依據。** 各 skill 的 governance overlay 與上游正文若要求詢問、等待或確認使用者，一律依本表與 `state.md` 的 `Run Mode` 處理；一般可逆工作在兩種模式下都自主推進。
+
+| Gate | 觸發情境 | Interactive | One-shot |
+|---|---|---|---|
+| **G1 需求歧義** | 不同解讀會改變核心行為（含 `grilling` 逐輪提問與最終共識確認） | 停下詢問 | 查程式碼/文件找證據 → 採推薦答案 → 記 `significant` 假設；**無合理預設**（需求互相矛盾、缺關鍵領域資訊且查不到）→ 暫停交接 |
+| **G2 設計取捨** | 架構方向、模組 Seam、資料模型、公開介面、外部依賴、`to-tickets` 粒度確認 | 停下確認 | **優先選可逆方案**（Expand–Contract、feature flag、內部介面）→ 記 `significant` 假設；唯一可行方案屬 One-way Door → 依 G3 |
+| **G3 One-way Door** | 資料庫破壞性遷移、刪除資源、安全/權限、發布、對外不可撤回操作 | 停下確認 | **暫停交接（不放寬）** |
+| **G4 3 輪上限 / 分歧** | Review 或 Verify 連續 3 輪未通過，或與 reviewer 設計分歧（`Needs User Decision`） | 停下裁決 | 暫停交接 |
+| **G5 合併 PR** | 任何合併動作 | 須另外授權 | **須另外授權（不放寬）** |
+| **G6 修改共用流程** | Retro 建議修改共用 SOP、入口規則或 skills | 先提案確認 | 先提案確認（列入 PR 與回顧，不自行修改） |
+| **G-L Large 計畫確認** | Large 任務完成 Stage 3 | （本來就逐步確認） | 固定暫停一次，確認 spec 與 tickets 後續跑 |
+
+### 暫停交接（Pause & Handoff，One-shot 專用）
+One-shot 遇到需要暫停的 Gate 時，**不在中途發問等待**，改為：
+1. 若已有程式變更：在功能分支 commit 目前進度（不含 `.workflow/`、不直推主分支、不 force push），推送並建立或更新 **Draft PR**，頂部加 `## ⏸ Paused` 區塊：觸發的 Gate、卡點、可選方案與推薦方案。尚無程式變更（例如停在 Stage 1–3）時不開 PR，改在對話回報同樣內容。
+2. 更新 `state.md`：`Run Status: paused (<Gate>)` 與目前階段；Small 任務改在對話回報中寫明。
+3. 結束本輪，回報 PR 連結（若有）與卡點摘要。使用者回覆後依第 2 節「恢復執行」續跑。
 
 ---
 
@@ -82,6 +113,7 @@ AI 啟動流程時必須依**變更範圍、風險程度、需求明確度**主�
    - `spec.md`：規格、Seam 決策與驗收條件
    - `plan.md`（或 `tickets/`）：實作步驟、風險與驗證策略
    - `optimize.md`（最佳化任務時）：Baseline 數據、瓶頸證據與前後對比
+   - `assumptions.md`（One-shot 時）：代替使用者做的決策、依據與 `significant` / `trivial` 分級
    - `retro.md`：兩段式回顧與改善行動
 3. **版控原則**：
    - `.workflow/` **預設不入 Git 版控**（加入 `.gitignore`），避免過程檔汙染歷史。
@@ -94,12 +126,12 @@ AI 啟動流程時必須依**變更範圍、風險程度、需求明確度**主�
 
 | 階段 | 核心技能 | 完成條件（Gate） |
 |---|---|---|
-| **1. Grill-me** | `grill-with-docs` / `grill-me` / `grilling` | 設計樹 frontier 清空；重大歧義已解決；重要術語同步 `GLOSSARY.md` |
+| **1. Grill-me** | `grill-with-docs` / `grill-me` / `grilling` | 設計樹 frontier 清空；重大歧義已解決（One-shot：已自答並寫入假設紀錄）；重要術語同步 `GLOSSARY.md` |
 | **2. Spec** | `to-spec` | 範圍、非目標、Testing Seams 與可驗證 AC 明確；重大決策已確認 |
 | **3. Plan** | `to-tickets` / `wayfinder` / `plan.md` | 步驟或垂直切片 task graph 可執行，驗證策略與回滾方案齊備 |
 | **4. Implement** | `implement-checklist` + `tdd` / `implement` / `implement-spec` | Git pre-flight 通過、變更完成、開發期基礎檢查（build/lint/tests）全過 |
 | **5. Code Review** | `code-review`（雙軸＋平台適配） | Standards 與 Spec 雙軸審查完成、Blocker 全修並重檢（上限 3 輪）；無法獨立 review 時已自審並標記缺項 |
 | **6. Final Verify** | `wf-verify` | 最終程式碼逐條對照 Spec AC 驗收並附客觀證據；無法驗證項目記錄原因與影響 |
 | **7. Document** | `document-checklist` + `domain-modeling` | 受影響文件已更新並與程式碼一致，或明示無需更新之原因 |
-| **8. PR** | `pr`（視覺化摘要＋門檻） | PR 已建立；含 Summary、Before/After Evidence、Merge Danger；若 Review 或 Verify 缺項則**強制 Draft PR** |
+| **8. PR** | `pr`（視覺化摘要＋門檻） | PR 已建立；含 Summary、Before/After Evidence、Merge Danger；若 Review 或 Verify 缺項、或 One-shot 有未確認的 `significant` 假設，則**強制 Draft PR** |
 | **9. Retro** | `retro`（兩段式＋環境改善） | 開 PR 時完成簡短回顧，合併後視需要補充；低風險改善可直接執行，改共用流程/skills 先提案確認 |

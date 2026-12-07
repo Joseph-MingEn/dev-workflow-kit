@@ -5,6 +5,8 @@
 - **Size**: Small | Medium | Large
 - **Size Rationale**: <範圍、風險與需求明確度判斷理由>
 - **Mode**: Solo | Team
+- **Run Mode**: Interactive | One-shot（One-shot 時假設紀錄見 `.workflow/<slug>/assumptions.md`）
+- **Run Status**: running | paused (<Gate>，例如 G3 / G4 / G-L) | done
 - **Branch / Worktree**: <branch-name> (base: <base-branch>)
 - **Retry Count**: Review `0/3` | Verify `0/3`
 

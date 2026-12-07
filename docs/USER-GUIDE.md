@@ -117,6 +117,25 @@ flowchart LR
 | **人工審查** | 預設由獨立 AI 審查；高風險或 One-way Door 改動請你確認 | 獨立 AI 審查後，重要變更（架構、API、資安、DB schema、核心邏輯）在 PR 標記需指定人工 reviewer |
 | **文件與 Tracker** | 過程檔放 `.workflow/`，摘要寫進 PR body | 優先遵守專案既有的 Issue Tracker、PR template、RFC/ADR 慣例 |
 
+### 執行模式：Interactive（預設） vs. One-shot
+
+在提示詞裡**明確寫出「one-shot」**才會啟用，AI 不會自己切換：
+
+```text
+用 dev-workflow one-shot 實作：匯出報表支援 CSV 下載
+```
+
+| 項目 | Interactive | One-shot |
+|---|---|---|
+| **需求釐清** | 逐輪問你、等你確認 | AI 查程式碼自答，寫進 `.workflow/<slug>/assumptions.md`（Small 寫在 PR body） |
+| **設計取捨** | 停下確認 | 優先選可逆方案並記成 `significant` 假設 |
+| **One-way Door / 合併 PR** | 須你確認 | **一樣須你確認，不放寬** |
+| **3 輪上限 / reviewer 分歧** | 停下裁決 | 暫停交接：commit 進度＋Draft PR（頂部 `⏸ Paused` 寫卡點與選項） |
+| **Large 任務** | 逐步確認 | 跑完 Stage 1–3 後固定暫停一次讓你看計畫，再跑完 4–9 |
+| **PR 狀態** | 依 Review / Verify | 另外：有未確認的 `significant` 假設 → 強制 Draft |
+
+暫停後回覆 `continue` 或你的裁決，AI 會讀 `state.md` 從斷點續跑。`wf-optimize` 目前只支援 Interactive；`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖亦不適用 One-shot（先以 Interactive 完成地圖，再對定案 spec 使用 One-shot）。完整規則見 SOP 第 4 節 Gate Policy。
+
 ---
 
 ## 4. 九階段詳細運作方式與關卡
@@ -169,10 +188,10 @@ flowchart LR
   - `Summary`：用最精簡的視覺化呈現（diff-sketch、call tree、file tree、Mermaid 圖或 pseudocode）
   - `Evidence`：Before / After 實測輸出、截圖或 Verify 證據表
   - `Merge Danger`：**Door**（One-way / Two-way）＋ **Blast Radius**
-  - `Code Review Status`、`Documentation`、`Open Gaps`
+  - `Code Review Status`、`Documentation`、`Open Gaps`、`Assumptions`（One-shot 時必填，未確認 `significant` 假設列於頂部）
 - **Draft vs. Ready 強制門檻**：
   - **Ready PR**：獨立雙軸審查完成無未解 Blocker **且** 關鍵 Final Verify 全數通過。
-  - **Draft PR**：只要獨立 Review 降級/未完成、關鍵 Verify 缺項、或尚有阻塞待確認，**一律開為 Draft PR** 並於頂部標明缺項；補齊前不得轉 Ready。
+  - **Draft PR**：只要獨立 Review 降級/未完成、關鍵 Verify 缺項、尚有阻塞待確認，或 **One-shot 仍有未確認（`open`）的 `significant` 假設**，**一律開為 Draft PR** 並於頂部標明缺項或假設清單；補齊缺項或確認假設前不得轉 Ready（僅有 `trivial` 假設不影響 Ready）。
 - **授權邊界**：AI 可自主 push 與建 PR；**合併必須等你明確授權**。
 
 ### Stage 9：Retro（兩段式回顧）
@@ -272,17 +291,17 @@ flowchart LR
 | `wf-verify` | Stage 6 Final Verify | Review 後對照 Spec / `optimize.md` 逐項驗收並留證據 |
 | `wf-optimize` | 程式最佳化專線 | 架構深化（Track A）或效能/資源優化（Track B） |
 
-### 整合的 Matt Pocock Skills（20 個，已套用 13 份治理 Overlays）
+### 整合的 Matt Pocock Skills（20 個，已套用 14 份治理 Overlays）
 
 | 分類 | Skill | 用途 | 是否有治理 Overlay |
 |---|---|---|---|
-| **需求釐清** | `grilling` | 設計樹多輪拷問引擎 | — |
+| **需求釐清** | `grilling` | 設計樹多輪拷問引擎 | 有（One-shot 改為自答＋假設紀錄） |
 | | `grill-me` | 啟動 `grilling`（非程式/一般設計） | — |
 | | `grill-with-docs` | `grilling` + `domain-modeling`（程式專案首選） | — |
-| | `domain-modeling` | 同步維護 `GLOSSARY.md` 與 `docs/adr/` | 有（Small 不新建檔案） |
+| | `domain-modeling` | 同步維護 `GLOSSARY.md` 與 `docs/adr/` | 有（Small 不新建檔案；One-shot 依 Gate Policy 記假設不反問） |
 | **規劃與探索** | `to-spec` | 收斂成含 Testing Seams 與 AC 的 Spec | 有（預設 `.workflow/spec.md`） |
 | | `to-tickets` | 拆成垂直切片 task graph / Expand–Contract | 有（依規模彈性、寫 `.workflow/`） |
-| | `wayfinder` | 超出單次 session 的大型決策地圖 | 有（寫 `.workflow/`、禁未授權 push） |
+| | `wayfinder` | 超出單次 session 的大型決策地圖 | 有（寫 `.workflow/`、禁未授權 push、不適用 One-shot） |
 | | `research` | 背景一手資料調查 | 有（寫 `.workflow/`、禁未授權 push） |
 | | `prototype` | 快速拋棄式原型驗證邏輯或 UI | 有（隔離清理，防混進 PR） |
 | **實作與除錯** | `tdd` | Red-Green 垂直切片測試驅動 | 有（沿用 Spec 已確認 seams） |
@@ -293,7 +312,7 @@ flowchart LR
 | **架構與品質** | `codebase-design` | Deep Modules、Seam、Deletion Test 設計詞彙 | — |
 | | `improve-codebase-architecture` | 熱點掃描＋互動 HTML 架構深化報告 | — |
 | | `code-review` | Standards(+Fowler 12 Smells) & Spec 雙軸獨立審查 | 有（4 平台適配、3 輪上限、Draft 降級、`optimize.md`） |
-| **交付與復盤** | `pr` | 視覺化 Summary + Evidence + Merge Danger | 有（Draft/Ready 門檻、合併另授權） |
+| **交付與復盤** | `pr` | 視覺化 Summary + Evidence + Merge Danger | 有（Draft/Ready 門檻、One-shot 假設／`Paused` 暫停交接不進 Stage 9、合併另授權） |
 | | `retro` | Agent 環境 7 大維度改善回顧 | 有（兩段式＋改共用規則須提案確認） |
 | | `writing-for-agents` | 撰寫給 AI agent 閱讀的高效規則與文件 | — |
 
@@ -305,6 +324,7 @@ flowchart LR
 - `state.md`：規模分級、階段狀態、回退計數與未完成缺項
 - `spec.md` / `plan.md` / `tickets/`：任務過程規格與拆解計畫（若專案無固定規格目錄時）
 - `optimize.md`：最佳化 Baseline、瓶頸證據與前後對比
+- `assumptions.md`：One-shot 模式下的假設紀錄（決策、依據、`significant` / `trivial` 分級與狀態）
 - `handoff.md` / `research/` / `prototype/` / `wayfinder/`：跨對話交接與調查草稿
 - `retro.md`：開發復盤紀錄
 
@@ -372,7 +392,7 @@ node scripts/sync.mjs --target /path/to/proj --platforms codex --uninstall
 ## 10. 常見問題（FAQ）
 
 **Q1：為什麼 AI 把我的 PR 開成 Draft PR？怎麼轉成 Ready？**  
-A：依規則，只要「獨立雙軸 Review 未完成（含環境限制降級為自審）」或「關鍵 Final Verify 有無法驗證項目」，就必須開成 Draft PR 並在 PR 頂部 `Open Gaps` 寫明原因。補完缺項（例如補跑獨立 `code-review` 或在 staging 補完驗證並更新 Evidence）後，即可將 PR 標記為 Ready。
+A：依規則，只要「獨立雙軸 Review 未完成（含環境限制降級為自審）」、「關鍵 Final Verify 有無法驗證項目」、「尚有阻塞待確認」，或「**One-shot 仍有未確認（`open`）的 `significant` 假設**」（或因 Gate 暫停交接而建立的 `## ⏸ Paused` Draft PR），就必須開成 Draft PR 並在 PR 頂部 `Open Gaps`／`Assumptions` 寫明原因。補完缺項（例如補跑獨立 `code-review`、在 staging 補完驗證並更新 Evidence）或確認假設後，即可將 PR 標記為 Ready。
 
 **Q2：為什麼 AI 開完 PR 就停了，沒有幫我 Merge？**  
 A：依授權邊界（Q15=A），流程只授權 AI 自主建立 PR；**合併 PR 屬不可逆風險操作**，永遠需要你明確下令（並遵守專案的 CI 與人工審查規則）。

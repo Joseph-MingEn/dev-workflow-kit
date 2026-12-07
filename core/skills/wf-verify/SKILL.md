@@ -32,4 +32,5 @@ description: >-
 ## 失敗與回退規則（上限 3 輪）
 - 任一條 AC 失敗或回歸測試失敗 → 依根因退回 Stage 4（實作缺陷）、Stage 3（方案缺陷）或 Stage 2（規格缺陷）。
 - 修正後重跑受影響的驗證；**若修正超出極小微調，必須先回 Stage 5（`code-review`）補做受影響範圍的獨立審查，再重跑 Final Verify**。
-- 連續 **3 輪** Verify 失敗時，強制停下彙整失敗證據，交由使用者裁決。
+- 連續 **3 輪** Verify 失敗時，強制停下彙整失敗證據，交由使用者裁決（One-shot 依 SOP 第 4 節 Gate Policy 改為暫停交接：commit 進度、開 Draft PR 並在頂部寫明失敗證據與選項）。
+- One-shot 時，驗證對照表另列「依賴的假設」欄，標出哪些 AC 結果建立在 `significant` 假設之上。

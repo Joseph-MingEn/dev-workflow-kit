@@ -12,7 +12,7 @@ description: >-
 
 你是這套 9 階段開發工作流與最佳化專線的總控。完整規範見 [sop.md](./references/sop.md)。
 
-## 啟動第一步：判斷任務類型、模式與規模
+## 啟動第一步：判斷任務類型、模式、規模與執行模式
 1. **任務類型**：
    - **功能開發 / Bug 修正 / 一般改動** → 走 9 階段標準流程（除錯型難題可在 Stage 4 優先啟用 `diagnosing-bugs`）。
    - **架構整理 / 深度重構 / 效能最佳化** → 啟動 `wf-optimize`（Track A 架構深化 / Track B 效能基準優化），完成後接回 Stage 5–9。
@@ -20,6 +20,10 @@ description: >-
 3. **任務規模（Small / Medium / Large）**：依變更範圍、風險與需求明確度判定並簡述理由（使用者可調整）：
    - **Small**：合併 1–3 為簡短確認，產出留對話；**不可省略**開發自檢、`code-review`（或明示降級）與 `wf-verify`。
    - **Medium / Large**：完整走 1–9；優先沿用專案既有規格目錄或 tracker，無慣例時在 `.workflow/<task-slug>/` 建立 [state-template.md](./references/state-template.md) 追蹤進度、缺項與回退次數。
+4. **執行模式（Run Mode）**：預設 **Interactive**。只有使用者明確寫出「one-shot」（或 `state.md` 已記錄 `Run Mode: One-shot`）才切換 **One-shot**，不得自行推斷。One-shot 時：
+   - 依 SOP 第 4 節 **Gate Policy** 的 One-shot 欄處理每個確認點：可自答的決策寫入假設紀錄（範本 [assumptions-template.md](./references/assumptions-template.md)），需暫停的 Gate 走「暫停交接」，不在中途發問等待。
+   - Large 在 Stage 3 完成後固定暫停一次（`G-L`）；`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**（若 Large 任務需先用 `wayfinder` 繪製地圖，先以 Interactive 完成決策地圖，再對具體定案的 spec 使用 One-shot）；`wf-optimize` 目前以 Interactive 執行。
+   - One-way Door（G3）與合併 PR（G5）**不放寬**。
 
 ## 九階段技能調度與交接
 
@@ -43,6 +47,6 @@ description: >-
 - 改用檔案讀取工具直接讀取同層 `../<skill-name>/SKILL.md`（與本 skill 目錄相鄰的兄弟目錄），再依該文件執行。
 
 ## 風險確認點與回退上限
-- **停下確認**：僅在重大需求歧義、重大設計取捨、不可逆/高風險操作（One-way Door）、或連續 **3 輪** Review/Verify 失敗（或與 reviewer 意見衝突）時停下詢問使用者；一般可逆工作自主推進。
+- **停下確認**：依 SOP 第 4 節 **Gate Policy**（唯一依據）。Interactive 僅在重大需求歧義、重大設計取捨、不可逆/高風險操作（One-way Door）、或連續 **3 輪** Review/Verify 失敗（或與 reviewer 意見衝突）時停下詢問使用者；One-shot 改為自答記假設或暫停交接。一般可逆工作自主推進。
 - **回退定位**：實作錯回 Stage 4；方案錯回 Stage 3；需求錯回 Stage 2/1。
 - **跨階段記憶**：Medium / Large 任務在每個階段切換或回退時更新 `state.md`，避免長對話忘記缺項。
