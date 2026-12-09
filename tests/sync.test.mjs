@@ -999,6 +999,8 @@ test('one-shot phase 2 supports wf-optimize, spec rollback cap, and retro accura
   assert.match(improveArch, /不要\*\*擅自進入實作、審查或開 PR 流程/);
 
   assert.match(sop, /Small 不建檔，改在對話明確寫出 `Spec Rollback: 1\/1`/);
+  assert.match(sop, /Small 任務無 `state\.md`，改讀對話中的暫停交接摘要/);
+  assert.match(read('core/entry-rule.md'), /尚無程式變更[^\n]*直接於對話回報卡點、不開 PR/);
   assert.match(wfVerify, /若先前 Review 已用掉額度/);
 
   for (const rel of fs.readdirSync(path.join(KIT_ROOT, 'overlays'))) {

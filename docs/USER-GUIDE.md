@@ -136,7 +136,7 @@ flowchart LR
 | **PR 狀態** | 依 Review / Verify | 另外：有未確認的 `significant` 假設 → 強制 Draft |
 | **Retro 假設準確率** | 一般環境回顧 | 另統計 `significant` 假設的 `confirmed` vs. `overturned` 比例與被推翻根因 |
 
-暫停後回覆 `continue` 或你的裁決，AI 會讀 `state.md` 從斷點續跑。`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**（先以 Interactive 完成地圖，再對定案 spec 使用 One-shot）。完整規則見 SOP 第 4 節 Gate Policy。
+暫停後回覆 `continue` 或你的裁決，Medium / Large 會讀 `state.md` 與 `assumptions.md` 從斷點續跑；Small 則依對話中的暫停交接摘要（與既有 Draft PR 說明，若有）續跑並沿用已消耗的 `Spec Rollback` 額度。`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**（先以 Interactive 完成地圖，再對定案 spec 使用 One-shot）。完整規則見 SOP 第 4 節 Gate Policy。
 
 ---
 

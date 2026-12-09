@@ -70,7 +70,7 @@ AI 啟動流程時必須依**變更範圍、風險程度、需求明確度**主�
   - `significant`：原本在 Interactive 會停下確認的決策（核心行為解讀、公開介面、資料模型、模組 Seam、外部依賴、使用者可見行為的取捨）。
   - `trivial`：命名、內部實作細節等可隨時改的決策。
   - Medium / Large 寫入 `.workflow/<task-slug>/assumptions.md`（範本見 `dev-workflow/references/assumptions-template.md`）；Small 直接列在 PR body。
-- **恢復執行**：暫停後使用者回覆（例如 `continue` 或對卡點的裁決），AI 讀 `state.md` 與假設紀錄，從暫停處續跑；使用者裁決過的假設改標為 `confirmed`。
+- **恢復執行**：暫停後使用者回覆（例如 `continue` 或對卡點的裁決），Medium / Large 任務讀 `state.md` 與 `assumptions.md` 從暫停處續跑；**Small 任務無 `state.md`，改讀對話中的暫停交接摘要（與既有的 Draft PR 說明，若有），並沿用已消耗的 `Spec Rollback` 額度與假設狀態**。使用者裁決過的假設改標為 `confirmed`。
 
 ---
 
