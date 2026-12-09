@@ -1,6 +1,7 @@
 # Optimization Report: <Task Title>
 
 - **Track**: Track A (Architecture / Refactoring) | Track B (Performance / Resource)
+- **Run Mode**: Interactive | One-shot（One-shot 假設紀錄見 `.workflow/<task-slug>/assumptions.md`）
 - **Target Scope**: <目標模組、熱點路徑或資源瓶頸>
 - **Non-goals**: <本次不調整的範圍>
 

@@ -19,6 +19,13 @@ description: >-
 - 不要只呼叫 Skill tool。
 - 改用檔案讀取工具直接讀取同層 `../<skill-name>/SKILL.md`，再依該文件執行。
 
+## 執行模式（Interactive / One-shot）
+依 SOP 第 4 節 **Gate Policy**（`G-O`、`G2`、`G3`、`G4`、`G5`）處理：
+- **Interactive（預設）**：候選挑選、介面取捨、無法建立 Baseline 或高風險改動皆停下向使用者確認。
+- **One-shot**（僅當使用者明確寫出「one-shot」或 `state.md` 記錄 `Run Mode: One-shot` 時啟用，不得自行推斷）：
+  - **Track A（架構深化）**：自動選擇評級為 `Strong` 且屬可逆範圍的候選（若使用者已指定模組／方向，優先鎖定該範圍）；介面與 seam 取捨優先採可逆設計並寫入 `.workflow/<task-slug>/assumptions.md`（標為 `significant`；Small 留待 PR body）。若無明確 `Strong` 可逆候選、或唯一改法須破壞公開契約／屬 One-way Door → 依 `G-O` / `G3` **暫停交接**，不要硬改。
+  - **Track B（效能／資源優化）**：若無法建立**可重現 Baseline**（缺少量測腳本／環境，或 3 次量測波動過大無法判讀）→ 依 `G-O` **立即暫停交接，禁止猜測性優化**。成功建立 Baseline 與保護網後，自主完成小步實驗、取捨紀錄與 Before/After 對照表，直接推進至 Stage 5–9（仍受 `G3`、`G4`、`G5` 與 `significant` 假設強制 Draft PR 約束）。
+
 ## 第一步：鎖定最佳化軌道（不可憑感覺亂改）
 先確認目標屬於哪一軌（若兩者兼具，建議先做結構清理或拆成兩個獨立 PR，避免混在一起難以驗證）：
 
@@ -44,7 +51,7 @@ description: >-
 - **Git Pre-flight**：動手前確認不在主分支且工作區乾淨；若屬日常功能開發中順便發現的大範圍最佳化機會，**不要塞進功能 PR**，改記錄後另開獨立 `wf-optimize` 任務。
 - **不以犧牲正確性換速度**：所有既有測試與新增邊界測試必須全過。
 - **可讀性門檻**：若某項微優化大幅傷害可讀性卻只換來微不足道的提升，應拒絕或加上清楚註解與 benchmark 依據。
-- **風險確認**：涉及資料結構/快取一致性變更、公開介面破壞、或新增依賴時，先停下向使用者確認。
+- **風險確認**：涉及資料結構/快取一致性變更、公開介面破壞、或新增依賴時，依 SOP 第 4 節 **Gate Policy** 處理（Interactive 停下確認；One-shot 可逆取捨記 `significant` 假設後續跑，不可逆或破壞公開契約則依 `G-O` / `G3` 暫停交接）。
 
 ## 完成條件與收尾（接回標準工作流 Stage 5–9）
 1. 把 Baseline、瓶頸證據與 Before/After 寫入 `.workflow/<task-slug>/optimize.md`（或對話，若為 Small）。本專線可跳過 Stage 1–3；**沒有獨立 Spec 時，Stage 6 改以 `optimize.md` 的目標指標與對照表為驗收來源**，不可假裝有 AC。

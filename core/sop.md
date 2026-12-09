@@ -30,7 +30,9 @@
   - 方案缺陷 → 回到 **3. Plan** 調整後再實作。
   - 需求矛盾或規格遺漏 → 回到 **2. Spec**（必要時回到 **1. Grill-me**）。
 - **重檢原則**：Implement 修正後重跑受影響的開發自檢；若修正涉及 Blocker 或超出極小微調，必須補做受影響範圍的 Review 與 Verify。
-- **停止與升級上限（最多 3 輪）**：Review 或 Verify 若連續 **3 輪**仍未通過，或實作者與獨立 reviewer 存在設計分歧，**強制停下**，彙整現況、分歧點與選項交由使用者裁決。
+- **停止與升級上限（最多 3 輪／需求回退 1 次）**：
+  - Review 或 Verify 若連續 **3 輪**仍未通過，或實作者與獨立 reviewer 存在設計分歧，**強制停下**（One-shot 依 `G4` 暫停交接），彙整現況、分歧點與選項交由使用者裁決。
+  - **One-shot 需求層級回退上限（`Spec Rollback: 0/1`）**：若在 Stage 4–6 發現需求或 Spec 本身有誤須退回 Stage 1–2，One-shot 允許 AI **自主回退修正一次**（Medium / Large 更新 `state.md` 與 `assumptions.md` 將原假設改標為 `overturned` 並補記修正依據；**Small 不建檔，改在對話明確寫出 `Spec Rollback: 1/1` 與被推翻假設，並帶入 PR body 或暫停交接摘要**）；**第 2 次**再觸發需求層級回退時，依 Gate Policy（`G4`）**強制暫停交接**，避免在錯誤需求上空轉。
 
 ---
 
@@ -63,12 +65,12 @@ AI 啟動流程時必須依**變更範圍、風險程度、需求明確度**主�
   - **Small / Medium**：一次跑完 Stage 1–9。
   - **Large**：自動跑完 Stage 1–3 後**固定暫停一次**（`G-L` checkpoint）讓使用者確認 spec 與 tickets，回覆後再自動跑完 Stage 4–9。
   - **`wayfinder`**：屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**；若 Large 任務需先用 `wayfinder` 繪製地圖，先以 Interactive 完成決策地圖，再對具體定案的 spec 使用 One-shot。
-  - **`wf-optimize`**：目前以 Interactive 執行（One-shot 支援待後續版本）。
+  - **`wf-optimize`**：支援 One-shot（Track A 自動挑選 `Strong` 且可逆之候選深化並記 `assumptions.md`；Track B 必須先量出可重現 Baseline，若量不出或涉及破壞公開契約則依 `G-O` 暫停交接，禁止猜測性優化）。
 - **假設紀錄（Assumptions Ledger）**：One-shot 中所有代替使用者做的決策都要記錄，每筆附程式碼證據並分級：
   - `significant`：原本在 Interactive 會停下確認的決策（核心行為解讀、公開介面、資料模型、模組 Seam、外部依賴、使用者可見行為的取捨）。
   - `trivial`：命名、內部實作細節等可隨時改的決策。
   - Medium / Large 寫入 `.workflow/<task-slug>/assumptions.md`（範本見 `dev-workflow/references/assumptions-template.md`）；Small 直接列在 PR body。
-- **恢復執行**：暫停後使用者回覆（例如 `continue` 或對卡點的裁決），AI 讀 `state.md` 與假設紀錄，從暫停處續跑；使用者裁決過的假設改標為 `confirmed`。
+- **恢復執行**：暫停後使用者回覆（例如 `continue` 或對卡點的裁決），Medium / Large 任務讀 `state.md` 與 `assumptions.md` 從暫停處續跑；**Small 任務無 `state.md`，改讀對話中的暫停交接摘要（與既有的 Draft PR 說明，若有），並沿用已消耗的 `Spec Rollback` 額度與假設狀態**。使用者裁決過的假設改標為 `confirmed`。
 
 ---
 
@@ -92,10 +94,11 @@ AI 啟動流程時必須依**變更範圍、風險程度、需求明確度**主�
 | **G1 需求歧義** | 不同解讀會改變核心行為（含 `grilling` 逐輪提問與最終共識確認） | 停下詢問 | 查程式碼/文件找證據 → 採推薦答案 → 記 `significant` 假設；**無合理預設**（需求互相矛盾、缺關鍵領域資訊且查不到）→ 暫停交接 |
 | **G2 設計取捨** | 架構方向、模組 Seam、資料模型、公開介面、外部依賴、`to-tickets` 粒度確認 | 停下確認 | **優先選可逆方案**（Expand–Contract、feature flag、內部介面）→ 記 `significant` 假設；唯一可行方案屬 One-way Door → 依 G3 |
 | **G3 One-way Door** | 資料庫破壞性遷移、刪除資源、安全/權限、發布、對外不可撤回操作 | 停下確認 | **暫停交接（不放寬）** |
-| **G4 3 輪上限 / 分歧** | Review 或 Verify 連續 3 輪未通過，或與 reviewer 設計分歧（`Needs User Decision`） | 停下裁決 | 暫停交接 |
+| **G4 上限 / 分歧** | Review 或 Verify 連續 3 輪未通過、與 reviewer 設計分歧（`Needs User Decision`），或 One-shot 需求層級回退達上限（第 2 次退回 Stage 1–2） | 停下裁決 | 暫停交接 |
 | **G5 合併 PR** | 任何合併動作 | 須另外授權 | **須另外授權（不放寬）** |
 | **G6 修改共用流程** | Retro 建議修改共用 SOP、入口規則或 skills | 先提案確認 | 先提案確認（列入 PR 與回顧，不自行修改） |
 | **G-L Large 計畫確認** | Large 任務完成 Stage 3 | （本來就逐步確認） | 固定暫停一次，確認 spec 與 tickets 後續跑 |
+| **G-O 最佳化前置煞車** | `wf-optimize` Track A 無 `Strong` 可逆候選或須破壞公開契約；Track B 無法量出可重現 Baseline 數據 | 停下確認候選／量測方式 | **暫停交接（禁止猜測性優化）** |
 
 ### 暫停交接（Pause & Handoff，One-shot 專用）
 One-shot 遇到需要暫停的 Gate 時，**不在中途發問等待**，改為：
@@ -134,4 +137,4 @@ One-shot 遇到需要暫停的 Gate 時，**不在中途發問等待**，改為�
 | **6. Final Verify** | `wf-verify` | 最終程式碼逐條對照 Spec AC 驗收並附客觀證據；無法驗證項目記錄原因與影響 |
 | **7. Document** | `document-checklist` + `domain-modeling` | 受影響文件已更新並與程式碼一致，或明示無需更新之原因 |
 | **8. PR** | `pr`（視覺化摘要＋門檻） | PR 已建立；含 Summary、Before/After Evidence、Merge Danger；若 Review 或 Verify 缺項、或 One-shot 有未確認的 `significant` 假設，則**強制 Draft PR** |
-| **9. Retro** | `retro`（兩段式＋環境改善） | 開 PR 時完成簡短回顧，合併後視需要補充；低風險改善可直接執行，改共用流程/skills 先提案確認 |
+| **9. Retro** | `retro`（兩段式＋環境改善） | 開 PR 時完成簡短回顧，合併後視需要補充（One-shot 納入 `significant` 假設準確率統計：`confirmed` vs. `overturned`）；低風險改善可直接執行，改共用流程/skills 先提案確認 |

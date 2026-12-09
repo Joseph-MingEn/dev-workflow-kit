@@ -25,7 +25,7 @@
 
 ### 執行模式（`Interactive` / `One-shot`）與 Gate Policy
 - 預設為 **Interactive**；僅在使用者於提示詞中明確寫出「one-shot」時啟用 **One-shot**（AI 不得自行推斷）。
-- 所有確認點集中由 [`core/sop.md`](./core/sop.md) 第 4 節 **Gate Policy** 管理：One-shot 下可逆決策改為查證自答並寫入假設紀錄（存在未確認 `significant` 假設時強制 Draft PR），遇到 One-way Door（`G3`）、3 輪上限／分歧（`G4`）或 Large Stage 3（`G-L`）則暫停交接；**One-way Door 與合併 PR（`G5`）在兩種模式下皆不放寬**。`wayfinder` 與 `wf-optimize` 以 Interactive 執行。
+- 所有確認點集中由 [`core/sop.md`](./core/sop.md) 第 4 節 **Gate Policy** 管理：One-shot 下可逆決策改為查證自答並寫入假設紀錄（存在未確認 `significant` 假設時強制 Draft PR），遇到 One-way Door（`G3`）、3 輪上限／分歧／第 2 次需求回退（`G4`）、Large Stage 3（`G-L`）或最佳化前置煞車（`G-O`：Track B 量不出可重現 Baseline 或 Track A 無 `Strong` 可逆候選）則**暫停交接**（已有程式變更則 commit 並開 `## ⏸ Paused` Draft PR；尚無程式變更如初始 Baseline 失敗或 Stage 1–3 暫停，則直接於對話回報卡點與選項、不開 PR）；**One-way Door 與合併 PR（`G5`）在兩種模式下皆不放寬**。`wf-optimize` 支援 One-shot，`retro` 亦會統計 One-shot `significant` 假設準確率；`wayfinder` 仍維持 Interactive。
 
 ## 目錄結構（零重複、易升級）
 
@@ -42,11 +42,12 @@
 │       └── wf-optimize/                 # 程式最佳化專線（Track A 架構深化 / Track B 效能基準）
 ├── upstream/
 │   └── mattpocock/                      # 20 個精選 mattpocock/skills 原檔（含 LICENSE，不直接修改）
-├── overlays/                            # 14 份治理疊加層：建置時插在 frontmatter 之後、覆蓋衝突的上游正文
+├── overlays/                            # 15 份治理疊加層：建置時插在 frontmatter 之後、覆蓋衝突的上游正文
 │   ├── grilling.md
 │   ├── to-spec.md
 │   ├── to-tickets.md
 │   ├── code-review.md                   # 內含 <!-- ADAPTER:independent-review -->
+│   ├── improve-codebase-architecture.md
 │   ├── implement.md
 │   ├── implement-spec.md
 │   ├── wayfinder.md

@@ -948,3 +948,92 @@ test('one-shot mode is centralized in the Gate Policy and keeps hard stops', () 
     fs.rmSync(targetDir, { recursive: true, force: true });
   }
 });
+
+test('one-shot phase 2 supports wf-optimize, spec rollback cap, and retro accuracy tracking', () => {
+  const read = (rel) => fs.readFileSync(path.join(KIT_ROOT, rel), 'utf8');
+
+  const sop = read('core/sop.md');
+  const gateRow = (id) => {
+    const line = sop.split('\n').find((l) => l.startsWith(`| **${id} `));
+    assert.ok(line, `missing gate row ${id}`);
+    return line;
+  };
+  assert.match(gateRow('G4'), /需求層級回退達上限/);
+  assert.match(gateRow('G-O'), /暫停交接（禁止猜測性優化）/);
+  assert.match(sop, /Spec Rollback: 0\/1/);
+  assert.match(sop, /\*\*`wf-optimize`\*\*：支援 One-shot/);
+  assert.match(sop, /`confirmed` vs\. `overturned`/);
+
+  const stateTemplate = read('core/skills/dev-workflow/references/state-template.md');
+  assert.match(stateTemplate, /Spec Rollback `0\/1`/);
+
+  const assumptionsTemplate = read('core/skills/dev-workflow/references/assumptions-template.md');
+  assert.match(assumptionsTemplate, /需求層級回退/);
+  assert.match(assumptionsTemplate, /Stage 9 Retro 準確率統計/);
+
+  const wfOptimize = read('core/skills/wf-optimize/SKILL.md');
+  assert.match(wfOptimize, /## 執行模式（Interactive \/ One-shot）/);
+  assert.match(wfOptimize, /`Strong` 且屬可逆範圍/);
+  assert.match(wfOptimize, /立即暫停交接，禁止猜測性優化/);
+
+  const optimizeTemplate = read('core/skills/wf-optimize/references/optimize-template.md');
+  assert.match(optimizeTemplate, /\*\*Run Mode\*\*: Interactive \| One-shot/);
+
+  const wfVerify = read('core/skills/wf-verify/SKILL.md');
+  assert.match(wfVerify, /Spec Rollback/);
+
+  const codeReview = read('overlays/code-review.md');
+  assert.match(codeReview, /Spec Rollback: 0\/1/);
+
+  const retro = read('overlays/retro.md');
+  assert.match(retro, /Gate Policy `G6`/);
+  assert.match(retro, /### 3\. One-shot 假設準確率回顧/);
+  assert.match(retro, /`confirmed` vs\. `overturned`/);
+  assert.match(retro, /每一筆\*\*標記為 `overturned`/);
+
+  const improveArch = read('overlays/improve-codebase-architecture.md');
+  assert.match(improveArch, /Gate Policy/);
+  assert.match(improveArch, /`Strong`/);
+  assert.match(improveArch, /`G-O`/);
+  assert.match(improveArch, /獨立單獨呼叫時（非 `wf-optimize` 任務）/);
+  assert.match(improveArch, /不要\*\*擅自進入實作、審查或開 PR 流程/);
+
+  assert.match(sop, /Small 不建檔，改在對話明確寫出 `Spec Rollback: 1\/1`/);
+  assert.match(sop, /Small 任務無 `state\.md`，改讀對話中的暫停交接摘要/);
+  assert.match(read('core/entry-rule.md'), /尚無程式變更[^\n]*直接於對話回報卡點、不開 PR/);
+  assert.match(wfVerify, /若先前 Review 已用掉額度/);
+
+  for (const rel of fs.readdirSync(path.join(KIT_ROOT, 'overlays'))) {
+    const text = read(`overlays/${rel}`);
+    assert.doesNotMatch(text, /One-shot[^\n]*(允許猜測|可跳過 Baseline)/, rel);
+  }
+
+  const targetDir = makeTempDir();
+  try {
+    syncWorkflowKit({ targetDir, platforms: ['claude-code'], updateGitignore: false });
+    const skillsDir = path.join(targetDir, '.claude/skills');
+    const syncedImprove = fs.readFileSync(
+      path.join(skillsDir, 'improve-codebase-architecture/SKILL.md'),
+      'utf8',
+    );
+    const govAt = syncedImprove.indexOf('Gate Policy');
+    const upstreamHeadingAt = syncedImprove.indexOf('# Improve Codebase Architecture');
+    assert.ok(
+      govAt > 0 && upstreamHeadingAt > govAt,
+      'improve-codebase-architecture overlay must precede upstream heading',
+    );
+    const upstreamAskAt = syncedImprove.indexOf(
+      'Which of these would you like to explore?',
+      upstreamHeadingAt,
+    );
+    assert.ok(
+      upstreamAskAt > upstreamHeadingAt,
+      'upstream prompt must exist after upstream heading',
+    );
+
+    const syncedRetro = fs.readFileSync(path.join(skillsDir, 'retro/SKILL.md'), 'utf8');
+    assert.match(syncedRetro, /One-shot 假設準確率回顧/);
+  } finally {
+    fs.rmSync(targetDir, { recursive: true, force: true });
+  }
+});
