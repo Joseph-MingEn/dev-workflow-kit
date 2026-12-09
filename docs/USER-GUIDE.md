@@ -130,11 +130,13 @@ flowchart LR
 | **需求釐清** | 逐輪問你、等你確認 | AI 查程式碼自答，寫進 `.workflow/<slug>/assumptions.md`（Small 寫在 PR body） |
 | **設計取捨** | 停下確認 | 優先選可逆方案並記成 `significant` 假設 |
 | **One-way Door / 合併 PR** | 須你確認 | **一樣須你確認，不放寬** |
-| **3 輪上限 / reviewer 分歧** | 停下裁決 | 暫停交接：commit 進度＋Draft PR（頂部 `⏸ Paused` 寫卡點與選項） |
+| **3 輪上限 / reviewer 分歧 / 需求回退** | 停下裁決 | 需求層級回退最多自主 1 次（`Spec Rollback: 0/1`，推翻舊假設）；第 2 次或 Review/Verify 連 3 輪失敗 → 暫停交接（commit 進度＋Draft PR，頂部 `⏸ Paused`） |
 | **Large 任務** | 逐步確認 | 跑完 Stage 1–3 後固定暫停一次讓你看計畫，再跑完 4–9 |
+| **`wf-optimize` 最佳化專線** | 逐項確認候選與指標 | 支援 One-shot（`G-O`）：Track A 自動挑 `Strong` 可逆候選並記假設；Track B 量不出可重現 Baseline 立即暫停交接，禁止猜測性優化 |
 | **PR 狀態** | 依 Review / Verify | 另外：有未確認的 `significant` 假設 → 強制 Draft |
+| **Retro 假設準確率** | 一般環境回顧 | 另統計 `significant` 假設的 `confirmed` vs. `overturned` 比例與被推翻根因 |
 
-暫停後回覆 `continue` 或你的裁決，AI 會讀 `state.md` 從斷點續跑。`wf-optimize` 目前只支援 Interactive；`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖亦不適用 One-shot（先以 Interactive 完成地圖，再對定案 spec 使用 One-shot）。完整規則見 SOP 第 4 節 Gate Policy。
+暫停後回覆 `continue` 或你的裁決，AI 會讀 `state.md` 從斷點續跑。`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**（先以 Interactive 完成地圖，再對定案 spec 使用 One-shot）。完整規則見 SOP 第 4 節 Gate Policy。
 
 ---
 
@@ -279,6 +281,14 @@ flowchart LR
 用 retro 執行 Phase 2 合併後回顧，參考 PR #128 的人工 review 與 CI 紀錄，整理這次環境與規則可改善之處。
 ```
 
+#### 9. One-shot 跑完整功能或程式最佳化（自動推進＋安全煞車）
+```text
+用 dev-workflow one-shot 實作：匯出報表支援 CSV 下載（含完整測試與 PR，有重大假設請開 Draft PR 並置頂列出）
+```
+```text
+用 wf-optimize（Track B）one-shot 優化 GET /api/reports 的回應時間。若量不出可重現 baseline 請立即暫停交接，不要猜測性修改。
+```
+
 ---
 
 ## 7. 全部 23 個 Skills 速查表
@@ -291,7 +301,7 @@ flowchart LR
 | `wf-verify` | Stage 6 Final Verify | Review 後對照 Spec / `optimize.md` 逐項驗收並留證據 |
 | `wf-optimize` | 程式最佳化專線 | 架構深化（Track A）或效能/資源優化（Track B） |
 
-### 整合的 Matt Pocock Skills（20 個，已套用 14 份治理 Overlays）
+### 整合的 Matt Pocock Skills（20 個，已套用 15 份治理 Overlays）
 
 | 分類 | Skill | 用途 | 是否有治理 Overlay |
 |---|---|---|---|
@@ -310,10 +320,10 @@ flowchart LR
 | | `diagnosing-bugs` | 6 階段除錯與效能退化診斷迴圈 | — |
 | | `handoff` | 跨對話上下文交接文件 | 有（寫 `.workflow/<slug>/handoff.md`） |
 | **架構與品質** | `codebase-design` | Deep Modules、Seam、Deletion Test 設計詞彙 | — |
-| | `improve-codebase-architecture` | 熱點掃描＋互動 HTML 架構深化報告 | — |
+| | `improve-codebase-architecture` | 熱點掃描＋互動 HTML 架構深化報告 | 有（One-shot 依 `G-O` 自動挑 `Strong` 可逆候選並記假設，無則暫停交接） |
 | | `code-review` | Standards(+Fowler 12 Smells) & Spec 雙軸獨立審查 | 有（4 平台適配、3 輪上限、Draft 降級、`optimize.md`） |
 | **交付與復盤** | `pr` | 視覺化 Summary + Evidence + Merge Danger | 有（Draft/Ready 門檻、One-shot 假設／`Paused` 暫停交接不進 Stage 9、合併另授權） |
-| | `retro` | Agent 環境 7 大維度改善回顧 | 有（兩段式＋改共用規則須提案確認） |
+| | `retro` | Agent 環境 7 大維度改善回顧 | 有（兩段式＋One-shot 假設準確率統計＋改共用規則須提案確認） |
 | | `writing-for-agents` | 撰寫給 AI agent 閱讀的高效規則與文件 | — |
 
 ---

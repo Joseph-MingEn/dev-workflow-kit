@@ -22,8 +22,8 @@ description: >-
    - **Medium / Large**：完整走 1–9；優先沿用專案既有規格目錄或 tracker，無慣例時在 `.workflow/<task-slug>/` 建立 [state-template.md](./references/state-template.md) 追蹤進度、缺項與回退次數。
 4. **執行模式（Run Mode）**：預設 **Interactive**。只有使用者明確寫出「one-shot」（或 `state.md` 已記錄 `Run Mode: One-shot`）才切換 **One-shot**，不得自行推斷。One-shot 時：
    - 依 SOP 第 4 節 **Gate Policy** 的 One-shot 欄處理每個確認點：可自答的決策寫入假設紀錄（範本 [assumptions-template.md](./references/assumptions-template.md)），需暫停的 Gate 走「暫停交接」，不在中途發問等待。
-   - Large 在 Stage 3 完成後固定暫停一次（`G-L`）；`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**（若 Large 任務需先用 `wayfinder` 繪製地圖，先以 Interactive 完成決策地圖，再對具體定案的 spec 使用 One-shot）；`wf-optimize` 目前以 Interactive 執行。
-   - One-way Door（G3）與合併 PR（G5）**不放寬**。
+   - Large 在 Stage 3 完成後固定暫停一次（`G-L`）；`wayfinder` 屬跨多 session 的探索式 HITL 決策地圖，**不適用 One-shot**（若 Large 任務需先用 `wayfinder` 繪製地圖，先以 Interactive 完成決策地圖，再對具體定案的 spec 使用 One-shot）；`wf-optimize` 支援 One-shot（依 `G-O`：Track B 量不出可重現 Baseline 或 Track A 無 `Strong` 可逆候選則暫停交接，禁止猜測性優化）。
+   - One-way Door（`G3`）與合併 PR（`G5`）**不放寬**；需求層級回退（退回 Stage 1–2）最多自主修正 **1 次**（記 `Spec Rollback: 1/1` 並更新 `assumptions.md`），第 2 次依 `G4` 暫停交接。
 
 ## 九階段技能調度與交接
 
@@ -48,5 +48,5 @@ description: >-
 
 ## 風險確認點與回退上限
 - **停下確認**：依 SOP 第 4 節 **Gate Policy**（唯一依據）。Interactive 僅在重大需求歧義、重大設計取捨、不可逆/高風險操作（One-way Door）、或連續 **3 輪** Review/Verify 失敗（或與 reviewer 意見衝突）時停下詢問使用者；One-shot 改為自答記假設或暫停交接。一般可逆工作自主推進。
-- **回退定位**：實作錯回 Stage 4；方案錯回 Stage 3；需求錯回 Stage 2/1。
+- **回退定位**：實作錯回 Stage 4；方案錯回 Stage 3；需求錯回 Stage 2/1（One-shot 最多自主回退需求 1 次，須更新 `state.md` 的 `Spec Rollback` 並於 `assumptions.md` 標記被推翻假設；第 2 次觸發 `G4` 暫停交接）。
 - **跨階段記憶**：Medium / Large 任務在每個階段切換或回退時更新 `state.md`，避免長對話忘記缺項。

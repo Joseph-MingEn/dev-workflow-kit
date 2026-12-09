@@ -8,7 +8,7 @@
 - **Run Mode**: Interactive | One-shot（One-shot 時假設紀錄見 `.workflow/<slug>/assumptions.md`）
 - **Run Status**: running | paused (<Gate>，例如 G3 / G4 / G-L) | done
 - **Branch / Worktree**: <branch-name> (base: <base-branch>)
-- **Retry Count**: Review `0/3` | Verify `0/3`
+- **Retry Count**: Review `0/3` | Verify `0/3` | Spec Rollback `0/1` (One-shot)
 
 ## Stage Progress
 

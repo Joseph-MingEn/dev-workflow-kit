@@ -21,7 +21,7 @@
 - **Blocker**：違反 Spec / AC、功能或資料錯誤、安全/權限漏洞、嚴重回歸或破壞專案明定強制規範 → 實作者自行修復、重跑受影響開發自檢，再啟動新一輪獨立重檢（仍為兩軸各一、全新上下文）。
 - **Needs User Decision**：涉及需求矛盾、重大設計取捨、或實作者與 reviewer 判斷衝突 → 依 SOP 第 4 節 Gate Policy（G4）：Interactive 停下詢問使用者；One-shot 暫停交接。
 - **Non-blocking / Smell Judgement Call**：可順手安全修，或記錄至 PR 描述不阻塞流程。
-- **最多 3 輪上限**：若連續 **3 輪**仍有未解 Blocker 或分歧，**強制停下**升級請使用者裁決（One-shot 改為暫停交接）。Stage 4（`implement` / `implement-spec`）不得在技能內部呼叫本審查，必須交還總控由 Stage 5 啟動，避免與 Stage 5 重複審查；本輪不得取代 Stage 6–8。
+- **最多 3 輪上限／需求回退上限**：若連續 **3 輪**仍有未解 Blocker 或分歧，或 One-shot 因 Spec 缺陷觸發第 2 次需求層級回退（見 `state.md` `Spec Rollback: 0/1`），**強制停下**升級請使用者裁決（One-shot 依 `G4` 改為暫停交接）。Stage 4（`implement` / `implement-spec`）不得在技能內部呼叫本審查，必須交還總控由 Stage 5 啟動，避免與 Stage 5 重複審查；本輪不得取代 Stage 6–8。
 
 ### 4. 無法啟動獨立 Reviewer 時的降級規則
 若工具環境無法啟動隔離上下文的獨立 subagent：
