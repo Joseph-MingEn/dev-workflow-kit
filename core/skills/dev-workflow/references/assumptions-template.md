@@ -14,7 +14,7 @@ Small 任務不建檔，直接把同樣的表格放進 PR body。
 
 ## Stage 5 審查與需求回退更新
 - Spec 軸 reviewer 對每筆假設的判斷（站得住 / 證據不足 / 與程式碼矛盾），矛盾者視為 Blocker；實作者修復後必須同步把該筆假設改標為 `overturned`（並補記修正後的決策與依據），避免 PR 頂部殘留過時假設。
-- 若 One-shot 期間觸發需求層級回退（退回 Stage 1–2，上限 1 次），必須將推翻的舊假設改標為 `overturned` 並新增替代假設、更新 `state.md` 的 `Spec Rollback`；第 2 次再觸發需求回退時依 `G4` 暫停交接。
+- 若 One-shot 期間觸發需求層級回退（退回 Stage 1–2，上限 1 次），Medium / Large 必須將推翻的舊假設改標為 `overturned`、新增替代假設並更新 `state.md` 的 `Spec Rollback: 1/1`；Small 不建檔，改在對話明確記下 `Spec Rollback: 1/1` 與被推翻假設並帶入 PR body 或暫停交接摘要。第 2 次再觸發需求回退時依 `G4` 暫停交接。
 
 ## Stage 9 Retro 準確率統計（One-shot）
 - `significant` 假設總數：`N`（`confirmed: X` / `overturned: Y` / `open: Z`）

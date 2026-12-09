@@ -15,7 +15,7 @@
 2. **涉及修改共用流程、SOP、入口規則（`AGENTS.md`/`CLAUDE.md`）或 Skills（先提案、確認後才改，One-shot 下同樣不放寬）**：列出「問題現象 → 建議修改處 → 預期效果」，取得使用者明確同意後再執行修改。
 
 ### 3. One-shot 假設準確率回顧（Run Mode 為 One-shot 時執行）
-- **Phase 1（開 PR 時）**：讀取 `.workflow/<task-slug>/assumptions.md`（或 PR body 的假設表），簡短摘要本次 `significant` 假設總數、Stage 5 審查或需求回退推翻（`overturned`）的筆數與原因，以及是否觸發過暫停交接（`G1`–`G4`、`G-L`、`G-O`）。
-- **Phase 2（PR 合併後）**：統計最終 `significant` 假設準確率（`confirmed` vs. `overturned`），將每筆被使用者推翻的假設歸類根因：
+- **Phase 1（開 PR 時）**：讀取 `.workflow/<task-slug>/assumptions.md`（或 PR body 的假設表），簡短摘要本次 `significant` 假設總數、Stage 5 審查或需求回退推翻（`overturned`）的筆數與原因，並將每筆已標記為 `overturned` 的 `significant` 假設先依下方根因分類記錄，同時註記是否觸發過暫停交接（`G1`–`G4`、`G-L`、`G-O`）。
+- **Phase 2（PR 合併後）**：統計最終 `significant` 假設準確率（`confirmed` vs. `overturned`），對**每一筆**標記為 `overturned` 的 `significant` 假設（不論由 Stage 5 審查、需求回退或使用者推翻）統一歸類根因：
   - **缺少專案資訊**：應補進 `GLOSSARY.md`、`docs/adr/` 或專案文件（低風險文件補強可直接執行或列入改善）。
   - **門檻過寬／高歧義情境不應自動假設**：依 `G6` 提出調整 Gate Policy 或 overlay 的具體提案，經使用者確認後再修改共用流程。

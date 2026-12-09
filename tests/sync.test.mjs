@@ -989,11 +989,17 @@ test('one-shot phase 2 supports wf-optimize, spec rollback cap, and retro accura
   assert.match(retro, /Gate Policy `G6`/);
   assert.match(retro, /### 3\. One-shot 假設準確率回顧/);
   assert.match(retro, /`confirmed` vs\. `overturned`/);
+  assert.match(retro, /每一筆\*\*標記為 `overturned`/);
 
   const improveArch = read('overlays/improve-codebase-architecture.md');
   assert.match(improveArch, /Gate Policy/);
   assert.match(improveArch, /`Strong`/);
   assert.match(improveArch, /`G-O`/);
+  assert.match(improveArch, /獨立單獨呼叫時（非 `wf-optimize` 任務）/);
+  assert.match(improveArch, /不要\*\*擅自進入實作、審查或開 PR 流程/);
+
+  assert.match(sop, /Small 不建檔，改在對話明確寫出 `Spec Rollback: 1\/1`/);
+  assert.match(wfVerify, /若先前 Review 已用掉額度/);
 
   for (const rel of fs.readdirSync(path.join(KIT_ROOT, 'overlays'))) {
     const text = read(`overlays/${rel}`);
@@ -1009,8 +1015,19 @@ test('one-shot phase 2 supports wf-optimize, spec rollback cap, and retro accura
       'utf8',
     );
     const govAt = syncedImprove.indexOf('Gate Policy');
-    const askAt = syncedImprove.indexOf('Which of these would you like to explore?');
-    assert.ok(govAt > 0 && askAt > govAt, 'improve-codebase-architecture overlay must precede upstream prompt');
+    const upstreamHeadingAt = syncedImprove.indexOf('# Improve Codebase Architecture');
+    assert.ok(
+      govAt > 0 && upstreamHeadingAt > govAt,
+      'improve-codebase-architecture overlay must precede upstream heading',
+    );
+    const upstreamAskAt = syncedImprove.indexOf(
+      'Which of these would you like to explore?',
+      upstreamHeadingAt,
+    );
+    assert.ok(
+      upstreamAskAt > upstreamHeadingAt,
+      'upstream prompt must exist after upstream heading',
+    );
 
     const syncedRetro = fs.readFileSync(path.join(skillsDir, 'retro/SKILL.md'), 'utf8');
     assert.match(syncedRetro, /One-shot 假設準確率回顧/);

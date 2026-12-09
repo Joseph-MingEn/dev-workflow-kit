@@ -130,9 +130,9 @@ flowchart LR
 | **需求釐清** | 逐輪問你、等你確認 | AI 查程式碼自答，寫進 `.workflow/<slug>/assumptions.md`（Small 寫在 PR body） |
 | **設計取捨** | 停下確認 | 優先選可逆方案並記成 `significant` 假設 |
 | **One-way Door / 合併 PR** | 須你確認 | **一樣須你確認，不放寬** |
-| **3 輪上限 / reviewer 分歧 / 需求回退** | 停下裁決 | 需求層級回退最多自主 1 次（`Spec Rollback: 0/1`，推翻舊假設）；第 2 次或 Review/Verify 連 3 輪失敗 → 暫停交接（commit 進度＋Draft PR，頂部 `⏸ Paused`） |
+| **3 輪上限 / reviewer 分歧 / 需求回退** | 停下裁決 | 需求層級回退最多自主 1 次（Medium/Large 記 `state.md` `Spec Rollback: 1/1` 與 `assumptions.md`；Small 記在對話並帶入 PR body／暫停交接）；第 2 次或 Review/Verify 連 3 輪失敗 → 暫停交接（有程式變更則 commit＋`⏸ Paused` Draft PR；尚無程式變更則直接於對話回報卡點與選項） |
 | **Large 任務** | 逐步確認 | 跑完 Stage 1–3 後固定暫停一次讓你看計畫，再跑完 4–9 |
-| **`wf-optimize` 最佳化專線** | 逐項確認候選與指標 | 支援 One-shot（`G-O`）：Track A 自動挑 `Strong` 可逆候選並記假設；Track B 量不出可重現 Baseline 立即暫停交接，禁止猜測性優化 |
+| **`wf-optimize` 最佳化專線** | 逐項確認候選與指標 | 支援 One-shot（`G-O`）：Track A 自動挑 `Strong` 可逆候選並記假設；Track B 量不出可重現 Baseline 立即暫停交接（尚無程式變更則在對話回報卡點，不開 PR），禁止猜測性優化 |
 | **PR 狀態** | 依 Review / Verify | 另外：有未確認的 `significant` 假設 → 強制 Draft |
 | **Retro 假設準確率** | 一般環境回顧 | 另統計 `significant` 假設的 `confirmed` vs. `overturned` 比例與被推翻根因 |
 

@@ -32,7 +32,7 @@
 - **重檢原則**：Implement 修正後重跑受影響的開發自檢；若修正涉及 Blocker 或超出極小微調，必須補做受影響範圍的 Review 與 Verify。
 - **停止與升級上限（最多 3 輪／需求回退 1 次）**：
   - Review 或 Verify 若連續 **3 輪**仍未通過，或實作者與獨立 reviewer 存在設計分歧，**強制停下**（One-shot 依 `G4` 暫停交接），彙整現況、分歧點與選項交由使用者裁決。
-  - **One-shot 需求層級回退上限（`Spec Rollback: 0/1`）**：若在 Stage 4–6 發現需求或 Spec 本身有誤須退回 Stage 1–2，One-shot 允許 AI **自主回退修正一次**（在 `assumptions.md` 將原假設改標為 `overturned` 並補記修正依據）；**第 2 次**再觸發需求層級回退時，依 Gate Policy（`G4`）**強制暫停交接**，避免在錯誤需求上空轉。
+  - **One-shot 需求層級回退上限（`Spec Rollback: 0/1`）**：若在 Stage 4–6 發現需求或 Spec 本身有誤須退回 Stage 1–2，One-shot 允許 AI **自主回退修正一次**（Medium / Large 更新 `state.md` 與 `assumptions.md` 將原假設改標為 `overturned` 並補記修正依據；**Small 不建檔，改在對話明確寫出 `Spec Rollback: 1/1` 與被推翻假設，並帶入 PR body 或暫停交接摘要**）；**第 2 次**再觸發需求層級回退時，依 Gate Policy（`G4`）**強制暫停交接**，避免在錯誤需求上空轉。
 
 ---
 
